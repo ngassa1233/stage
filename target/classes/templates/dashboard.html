@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+    <style>
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 5px 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: white;
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .stat-card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .bg-pink { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .bg-blue { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .bg-green { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .bg-orange { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            padding: 25px;
+        }
+        
+        .orders-table {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+        
+        .badge-delivered {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+        
+        .badge-processing {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+        
+        .top-nav {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .dark-mode-toggle {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 8px 15px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .dark-mode-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .main-content {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .brand-logo {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+        
+        /* Styles pour le mode sombre */
+        .dark-mode {
+            background: #1a1a1a !important;
+            color: #e0e0e0 !important;
+        }
+        
+        .dark-mode .main-content {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%) !important;
+        }
+        
+        .dark-mode .top-nav {
+            background: rgba(44, 62, 80, 0.95) !important;
+            border-bottom: 1px solid rgba(255,255,255,0.1) !important;
+        }
+        
+        .dark-mode .stat-card,
+        .dark-mode .chart-container,
+        .dark-mode .orders-table {
+            background: #34495e !important;
+            color: #e0e0e0 !important;
+        }
+        
+        .dark-mode .text-muted {
+            color: #bdc3c7 !important;
+        }
+        
+        .dark-mode .form-control {
+            background: #34495e !important;
+            border-color: #5a6c7d !important;
+            color: #e0e0e0 !important;
+        }
+        
+        .dark-mode .form-control::placeholder {
+            color: #95a5a6 !important;
+        }
+        
+        .dark-mode .table {
+            color: #e0e0e0 !important;
+        }
+        
+        .dark-mode .table th {
+            color: #bdc3c7 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 p-0 sidebar">
+                <div class="d-flex align-items-center p-3 mb-4">
+                    <div class="brand-logo me-2">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <h5 class="text-white mb-0">E-Commerce</h5>
+                </div>
+                
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="#" th:href="@{/dashboard}">
+                        <i class="fas fa-th-large me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="#" th:href="@{/clients}">
+                        <i class="fas fa-users me-2"></i> Clients
+                    </a>
+                    
+                    <a class="nav-link" href="#" th:href="@{/products}">
+                        <i class="fas fa-box me-2"></i> Produits
+                    </a>
+                    <a class="nav-link" href="#" th:href="@{/orders}">
+                        <i class="fas fa-shopping-cart me-2"></i> Commandes
+                    </a>
+                    <a class="nav-link" href="#" th:href="@{/statistics}">
+                        <i class="fas fa-chart-bar me-2"></i> Statistiques
+                    </a>
+                    <a class="nav-link" href="#" th:href="@{/logout}">
+                        <i class="fas fa-sign-out-alt me-2"></i> Déconnexion
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-10 p-0">
+                <!-- Top Navigation -->
+                <nav class="navbar top-nav px-4">
+                    <div class="d-flex align-items-center flex-grow-1">
+                        <div class="position-relative flex-grow-1" style="max-width: 400px;">
+                            <input type="search" class="form-control ps-5" placeholder="Rechercher..." 
+                                   style="border-radius: 25px; border: 1px solid #e0e0e0;">
+                            <i class="fas fa-search position-absolute" style="left: 15px; top: 50%; transform: translateY(-50%); color: #999;"></i>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <button class="btn dark-mode-toggle me-3">
+                            <i class="fas fa-moon me-2"></i>
+                            <span class="toggle-text">Mode sombre</span>
+                        </button>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-danger rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                 style="width: 40px; height: 40px; color: white; font-weight: bold;">
+                                A
+                            </div>
+                            <span class="fw-bold">Admin</span>
+                        </div>
+                    </div>
+                </nav>
+                
+                <!-- Dashboard Content -->
+                <div class="main-content p-4">
+                    <!-- Stats Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card h-100">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="stat-icon bg-pink me-3">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="mb-0 fw-bold" th:text="${totalClients}">128</h2>
+                                        <p class="text-muted mb-0">Total Clients</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card h-100">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="stat-icon bg-blue me-3">
+                                        <i class="fas fa-cube"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="mb-0 fw-bold" th:text="${produitsActifs}">45</h2>
+                                        <p class="text-muted mb-0">Produits Actifs</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card h-100">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="stat-icon bg-green me-3">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="mb-0 fw-bold" th:text="${commandesCeMois}">89</h2>
+                                        <p class="text-muted mb-0">Commandes ce mois</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card h-100">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="stat-icon bg-orange me-3">
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="mb-0 fw-bold" th:text="${satisfactionClient}">97%</h2>
+                                        <p class="text-muted mb-0">Satisfaction Client</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts and Recent Orders -->
+                    <div class="row">
+                        <!-- Pie Chart -->
+                        <div class="col-md-6 mb-4">
+                            <div class="chart-container">
+                                <h5 class="mb-4 fw-bold">Ventes par Catégorie</h5>
+                                <div class="d-flex justify-content-center">
+                                    <canvas id="salesChart" style="max-width: 350px; max-height: 350px;"></canvas>
+                                </div>
+                                <div class="row mt-4">
+                                    <div class="col-4 text-center">
+                                        <div class="d-flex align-items-center justify-content-center">
+                                            <div style="width: 15px; height: 15px; background: #f093fb; border-radius: 50%;" class="me-2"></div>
+                                            <small class="text-muted">Électronique</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4 text-center">
+                                        <div class="d-flex align-items-center justify-content-center">
+                                            <div style="width: 15px; height: 15px; background: #4facfe; border-radius: 50%;" class="me-2"></div>
+                                            <small class="text-muted">Mode</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4 text-center">
+                                        <div class="d-flex align-items-center justify-content-center">
+                                            <div style="width: 15px; height: 15px; background: #43e97b; border-radius: 50%;" class="me-2"></div>
+                                            <small class="text-muted">Maison</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Orders -->
+                        <div class="col-md-6 mb-4">
+                            <div class="orders-table">
+                                <div class="p-4">
+                                    <h5 class="mb-4 fw-bold">Commandes Récentes</h5>
+                                    <div class="table-responsive">
+                                        <table class="table table-borderless">
+                                            <thead>
+                                                <tr class="text-muted">
+                                                    <th>Client</th>
+                                                    <th>Montant</th>
+                                                    <th>Statut</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr th:each="commande : ${commandesRecentes}">
+                                                    <td class="fw-bold" th:text="${commande.client}">Marie Dupont</td>
+                                                    <td class="fw-bold" th:text="${commande.montant}">999 €</td>
+                                                    <td>
+                                                        <span class="badge badge-delivered rounded-pill px-3" 
+                                                              th:classappend="${commande.statut == 'Livrée'} ? 'badge-delivered' : 'badge-processing'"
+                                                              th:text="${commande.statut}">Livrée</span>
+                                                    </td>
+                                                </tr>
+                                                <!-- Données statiques si pas de données Thymeleaf -->
+                                                <tr>
+                                                    <td class="fw-bold">Marie Dupont</td>
+                                                    <td class="fw-bold">999 €</td>
+                                                    <td><span class="badge badge-delivered rounded-pill px-3">Livrée</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="fw-bold">Jean Martin</td>
+                                                    <td class="fw-bold">2 499 €</td>
+                                                    <td><span class="badge badge-processing rounded-pill px-3">En cours</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="fw-bold">Sophie Bernard</td>
+                                                    <td class="fw-bold">279 €</td>
+                                                    <td><span class="badge badge-delivered rounded-pill px-3">Livrée</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="fw-bold">Pierre Durand</td>
+                                                    <td class="fw-bold">699 €</td>
+                                                    <td><span class="badge badge-processing rounded-pill px-3">En cours</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="fw-bold">Alice Robert</td>
+                                                    <td class="fw-bold">1 299 €</td>
+                                                    <td><span class="badge badge-delivered rounded-pill px-3">Livrée</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Configuration du graphique en secteurs
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            // Création du graphique
+            const salesChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Électronique', 'Mode', 'Maison'],
+                    datasets: [{
+                        data: [40, 35, 25],
+                        backgroundColor: [
+                            '#f093fb',
+                            '#4facfe', 
+                            '#43e97b'
+                        ],
+                        borderWidth: 3,
+                        borderColor: '#ffffff',
+                        cutout: '60%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        animateRotate: true,
+                        duration: 1500
+                    }
+                }
+            });
+            
+            // Animation d'entrée pour les cartes
+            const cards = document.querySelectorAll('.stat-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+        
+        // Fonction pour basculer le mode sombre (sans localStorage)
+        let isDarkMode = false;
+        
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            const body = document.body;
+            const toggleBtn = document.querySelector('.dark-mode-toggle');
+            const toggleIcon = toggleBtn.querySelector('i');
+            const toggleText = toggleBtn.querySelector('.toggle-text');
+            
+            if (isDarkMode) {
+                body.classList.add('dark-mode');
+                toggleIcon.className = 'fas fa-sun me-2';
+                toggleText.textContent = 'Mode clair';
+            } else {
+                body.classList.remove('dark-mode');
+                toggleIcon.className = 'fas fa-moon me-2';
+                toggleText.textContent = 'Mode sombre';
+            }
+        }
+        
+        document.querySelector('.dark-mode-toggle').addEventListener('click', toggleDarkMode);
+        
+        // Animation d'entrée pour les cartes
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.stat-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>

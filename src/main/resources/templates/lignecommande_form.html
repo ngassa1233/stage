@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${ligne != null} ? 'Modifier ligne' : 'Ajouter ligne'">Formulaire LigneCommande</title>
+    <style>
+        form { width: 50%; margin: 20px auto; display: flex; flex-direction: column; }
+        label { margin: 10px 0 5px; }
+        input { padding: 5px; }
+        button { margin-top: 15px; padding: 10px; background-color: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #45a049; }
+    </style>
+</head>
+<body>
+<h2 style="text-align:center;" th:text="${ligne != null} ? 'Modifier ligne de commande' : 'Ajouter ligne de commande'"></h2>
+<form method="post" action="/lignecommande/form">
+    <input type="hidden" name="id" th:value="${ligne != null} ? ${ligne.id} : ''"/>
+    
+    <label>ID Commande:</label>
+    <input type="number" name="idCommande" th:value="${ligne != null} ? ${ligne.idCommande} : ''" required/>
+
+    <label>ID Produit:</label>
+    <input type="number" name="idProduit" th:value="${ligne != null} ? ${ligne.idProduit} : ''" required/>
+
+    <label>Quantité:</label>
+    <input type="number" name="quantite" th:value="${ligne != null} ? ${ligne.quantite} : ''" required/>
+
+    <label>Prix Unitaire:</label>
+    <input type="text" name="prixUnitaire" th:value="${ligne != null} ? ${ligne.prixUnitaire} : ''" required/>
+
+    <button type="submit">Enregistrer</button>
+</form>
+</body>
+</html>

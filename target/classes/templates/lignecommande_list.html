@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des lignes de commande</title>
+    <style>
+        table { width: 80%; border-collapse: collapse; margin: 20px auto; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+        th { background-color: #f4f4f4; }
+        a { text-decoration: none; color: blue; }
+    </style>
+</head>
+<body>
+<h2 style="text-align:center;">Liste des lignes de commande</h2>
+<div style="text-align:center;">
+    <a href="/lignecommande/form">Ajouter une ligne</a>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>ID Commande</th>
+            <th>ID Produit</th>
+            <th>Quantité</th>
+            <th>Prix Unitaire</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="ligne : ${listLignes}">
+            <td th:text="${ligne.id}"></td>
+            <td th:text="${ligne.idCommande}"></td>
+            <td th:text="${ligne.idProduit}"></td>
+            <td th:text="${ligne.quantite}"></td>
+            <td th:text="${ligne.prixUnitaire}"></td>
+            <td>
+                <a th:href="'/lignecommande/edit/' + ${ligne.id}">Editer</a> |
+                <a th:href="'/lignecommande/delete/' + ${ligne.id}">Supprimer</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+</body>
+</html>

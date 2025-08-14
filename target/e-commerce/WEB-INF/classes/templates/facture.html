@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facture</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; background-color: #f9f9f9; }
+        .invoice-container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 3px solid #2c5aa0; padding-bottom: 20px; }
+        .company-info h1 { color: #2c5aa0; font-size: 28px; font-weight: bold; margin-bottom: 5px; }
+        .company-info p { color: #666; font-size: 14px; }
+        .invoice-title { text-align: right; }
+        .invoice-title h2 { color: #2c5aa0; font-size: 24px; margin-bottom: 10px; }
+        .invoice-number { background: #2c5aa0; color: white; padding: 8px 15px; border-radius: 5px; font-weight: bold; }
+        .client-order-info { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin: 30px 0; }
+        .info-section { background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #2c5aa0; }
+        .info-section h3 { color: #2c5aa0; font-size: 16px; margin-bottom: 15px; font-weight: 600; }
+        .info-section p { margin-bottom: 8px; font-size: 13px; }
+        .info-label { font-weight: 600; color: #555; display: inline-block; min-width: 120px; }
+        .articles-section { margin: 30px 0; }
+        .articles-section h3 { color: #2c5aa0; font-size: 18px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e9ecef; }
+        .articles-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .articles-table thead { background: linear-gradient(135deg, #2c5aa0, #1e3d6f); color: white; }
+        .articles-table th { padding: 15px 12px; text-align: left; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .articles-table th:last-child, .articles-table td:last-child { text-align: right; }
+        .articles-table tbody tr { border-bottom: 1px solid #e9ecef; transition: background-color 0.2s ease; }
+        .articles-table tbody tr:hover { background-color: #f8f9fa; }
+        .articles-table tbody tr:last-child { border-bottom: none; }
+        .articles-table td { padding: 12px; font-size: 12px; vertical-align: middle; }
+        .prix { font-weight: 600; color: #2c5aa0; }
+        .total-section { display: flex; justify-content: flex-end; margin-top: 30px; }
+        .total-box { background: linear-gradient(135deg, #2c5aa0, #1e3d6f); color: white; padding: 20px 30px; border-radius: 10px; text-align: right; min-width: 250px; }
+        .total-box h3 { font-size: 16px; margin-bottom: 10px; opacity: 0.9; }
+        .total-amount { font-size: 24px; font-weight: bold; margin: 0; }
+        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e9ecef; text-align: center; color: #666; font-size: 11px; }
+        @media print { body { background: white; padding: 0; } .invoice-container { box-shadow: none; padding: 0; } }
+        @media (max-width: 768px) { .header { flex-direction: column; text-align: center; } .client-order-info { grid-template-columns: 1fr; gap: 20px; } .articles-table { font-size: 10px; } .articles-table th, .articles-table td { padding: 8px 5px; } }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <!-- En-tête -->
+        <div class="header">
+            <div class="company-info">
+                <h1>FASTND</h1>
+                <p>Votre partenaire de confiance</p>
+            </div>
+            <div class="invoice-title">
+                <h2>FACTURE</h2>
+                <div class="invoice-number">
+                    N° <span th:text="${commande.id}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations Client et Commande -->
+        <div class="client-order-info">
+            <div class="info-section">
+                <h3>🧑‍💼 Informations Client</h3>
+                <p><span class="info-label">Nom :</span> <span th:text="${client.prenom} + ' ' + ${client.nom}"></span></p>
+                <p><span class="info-label">Email :</span> <span th:text="${client.email}"></span></p>
+            </div>
+
+            <div class="info-section">
+                <h3>📋 Détails de la Commande</h3>
+                <p><span class="info-label">Numéro :</span> <span th:text="${commande.id}"></span></p>
+                <p><span class="info-label">Date :</span> <span th:text="${commande.date}"></span></p>
+            </div>
+        </div>
+
+        <!-- Articles Commandés -->
+        <div class="articles-section">
+            <h3>📦 Articles Commandés</h3>
+            <table class="articles-table">
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Quantité</th>
+                        <th>Prix Unitaire</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="ligne : ${ligneCommandes}">
+                        <td th:text="${ligne.produit.nom}"></td>
+                        <td th:text="${ligne.quantite}"></td>
+                        <td class="prix" th:text="${ligne.prixUnitaire} + ' €'"></td>
+                        <td class="prix" th:text="${ligne.quantite * ligne.prixUnitaire} + ' €'"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Total -->
+        <div class="total-section">
+            <div class="total-box">
+                <h3>Total de la Commande</h3>
+                <p class="total-amount" th:text="${commande.total} + ' €'"></p>
+            </div>
+        </div>
+        <a href="javascript:window.print()" class="btn btn-primary">
+            Télécharger en tant que PDF
+        </a>
+        
+        <!-- Pied de page -->
+        <div class="footer">
+            <p>Merci pour votre confiance • FASTND • Document généré automatiquement</p>
+        </div>
+    </div>
+</body>
+</html>

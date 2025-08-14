@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Facture</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; font-size: 12px; }
+        .header, .footer { text-align: center; }
+        .invoice-details { margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .total { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Facture</h1>
+        <p>Date de la facture: <span th:text="${#dates.format(commande.date, 'dd/MM/yyyy')}"></span></p>
+        <hr/>
+    </div>
+
+    <div class="invoice-details">
+        <h3>Détails du client</h3>
+        <p>Nom: <span th:text="${client.nom}"></span> <span th:text="${client.prenom}"></span></p>
+        <p>Email: <span th:text="${client.email}"></span></p>
+    </div>
+
+    <h3>Produits</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Quantité</th>
+                <th>Prix Unitaire</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="ligne : ${ligneCommandes}">
+                <td th:text="${ligne.produit.nom}"></td>
+                <td th:text="${ligne.quantite}"></td>
+                <td th:text="${#numbers.formatDecimal(ligne.prixUnitaire, 1, 'COMMA', 2, 'POINT')} + ' €'"></td>
+                <td th:text="${#numbers.formatDecimal(ligne.prixUnitaire * ligne.quantite, 1, 'COMMA', 2, 'POINT')} + ' €'"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="total">
+        <p>Total de la commande: <span th:text="${#numbers.formatDecimal(commande.total, 1, 'COMMA', 2, 'POINT')} + ' €'"></span></p>
+    </div>
+
+    <div class="footer">
+        <p>Merci de votre achat!</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"> <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <title>FastND - Gestion des Produits</title>
+    <style>
+        /* Votre CSS existant ici */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            --secondary-gradient: linear-gradient(135deg, #48cae4 0%, #023e8a 100%);
+            --accent-gradient: linear-gradient(135deg, #a8e6cf 0%, #3d5a80 100%);
+            --card-shadow: 0 15px 35px rgba(255, 107, 107, 0.1);
+            --hover-shadow: 0 20px 45px rgba(255, 107, 107, 0.2);
+            --sidebar-width: 280px;
+            --topbar-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            box-shadow: 4px 0 30px rgba(255, 107, 107, 0.15);
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+            z-index: 1000;
+            padding: 2rem 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            text-align: center;
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 107, 107, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-brand h3 {
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.2rem;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-menu {
+            padding: 0 1rem;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: #4a5568;
+            text-decoration: none;
+            border-radius: 15px;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 100%;
+            background: var(--primary-gradient);
+            transition: width 0.3s ease;
+            z-index: -1;
+        }
+
+        .menu-item:hover {
+            color: white;
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .menu-item:hover::before {
+            width: 100%;
+        }
+
+        .menu-item.active {
+            background: var(--primary-gradient);
+            color: white;
+            font-weight: 700;
+        }
+
+        .menu-item i {
+            margin-right: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Topbar Styles */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            height: var(--topbar-height);
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 30px rgba(255, 107, 107, 0.15);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+        }
+
+        .topbar-nav {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .topbar-nav a {
+            color: #4a5568;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .topbar-nav a:hover {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        .topbar-nav a.active {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.15);
+        }
+
+        .topbar-brand {
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--topbar-height);
+            padding: 2rem;
+            min-height: calc(100vh - var(--topbar-height));
+        }
+
+        /* Table Container */
+        .table-container {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 2rem;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+
+        .table-container:hover {
+            box-shadow: var(--hover-shadow);
+            transform: translateY(-5px);
+        }
+
+        .table-title {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            letter-spacing: -0.5px;
+        }
+
+        .table {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            background: white;
+        }
+
+        .table thead th {
+            background: var(--primary-gradient);
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 1.5rem 1rem;
+            border: none;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .table tbody td {
+            padding: 1.2rem 1rem;
+            font-weight: 500;
+            color: #4a5568;
+            border-bottom: 1px solid rgba(255, 107, 107, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .table tbody th {
+            background: var(--accent-gradient);
+            color: white;
+            font-weight: 700;
+            padding: 1.2rem 1rem;
+            border-bottom: 1px solid rgba(255, 107, 107, 0.1);
+            text-align: center;
+        }
+
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(255, 107, 107, 0.05);
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.1);
+        }
+
+        .table tbody tr:hover td {
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        .client-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: #4a5568;
+            margin-top: 0.5rem;
+        }
+
+        .btn-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.875rem;
+            border-radius: 8px;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #feca57 0%, #ff9ff3 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #48cae4 0%, #0077b6 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Footer - Correctement positionné */
+        .footer {
+            margin-left: var(--sidebar-width);
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 3rem 2rem 2rem;
+            box-shadow: 0 -4px 30px rgba(255, 107, 107, 0.15);
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h5 {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .footer-section p {
+            color: rgba(74, 85, 104, 0.8);
+            line-height: 1.6;
+        }
+
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-section li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-section a {
+            color: #4a5568;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-section a:hover {
+            color: #ff6b6b;
+            transform: translateX(10px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 107, 107, 0.1);
+            color: #4a5568;
+        }
+
+        .footer-bottom p {
+            margin-bottom: 1rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .topbar {
+                left: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+
+            .footer {
+                margin-left: 0;
+            }
+        }
+
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Overlay pour mobile */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            border: 2px solid #2563eb;
+            border-radius: 8px;
+            padding: 8px 12px;
+            width: 250px;
+            background-color: #f1f5f9;
+        }
+
+        .search-box i {
+            color: #2563eb;
+            margin-right: 8px;
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 16px;
+            color: #2563eb;
+            width: 100%;
+        }
+
+        .search-box input::placeholder {
+            color: #64748b;
+        }
+        
+        .btn-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .btn-actions button {
+            padding: 5px 8px;
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(0, 123, 255, 0.1);
+        }
+    </style>
+    <body>
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <h3>
+                    <i class="fas fa-rocket me-2"></i>
+                    FastND
+                </h3>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="#" class="menu-item active">
+                    <i class="fas fa-home me-2"></i>
+                    Accueil
+                </a>
+                <a th:href="@{/produit/list}" class="menu-item">
+                    <i class="fas fa-boxes me-2"></i>
+                    Produits
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-cog me-2"></i>
+                    Gestion
+                </a>
+                <a href="#" class="menu-item">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    Rapports
+                </a>
+            </div>
+        </div>
+    
+        <div class="topbar">
+            <button class="mobile-toggle" id="mobileToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="topbar-brand d-none d-md-block">
+                <i class="fas fa-rocket me-2"></i>
+                FastND
+            </div>
+            
+            <div class="topbar-nav">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Recherche...">
+                </div>
+                <a href="#"><i class="fas fa-user-plus me-2"></i>S'inscrire</a>
+                <a href="#"><i class="fas fa-sign-in-alt me-2"></i>Se connecter</a>
+            </div>
+        </div>
+    
+        <div class="main-content">
+            <div class="table-container">
+                <h2 class="table-title">
+                    <i class="fas fa-boxes me-3"></i>
+                    Gestion des Produits
+                </h2>
+                
+                <div class="client-stats">
+                    <div class="stat-card">
+                        <div class="stat-number">35</div>
+                        <div class="stat-label"><i class="fas fa-box me-1"></i>Total Produits</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">10</div>
+                        <div class="stat-label"><i class="fas fa-calendar-day me-1"></i>Ajoutés ce mois</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label"><i class="fas fa-chart-line me-1"></i>Disponibilité</div>
+                    </div>
+                </div>
+    
+                <nav class="navbar navbar-expand-lg navbar-light bg-light">
+                    <div class="container-fluid">
+                        <form th:action="@{/produit/form}" class="d-flex me-3" method="get">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Ajouter Produit
+                            </button>
+                        </form>
+                        
+                        <form class="d-flex" role="search">
+                            <input class="form-control me-2" type="search" placeholder="Rechercher un produit..." aria-label="Search"/>
+                            <button class="btn btn-outline-success" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </form>
+                    </div>
+                </nav>
+            
+                <div class="container mt-4">
+                    <h2 class="mb-4"><i class="fas fa-boxes me-2"></i>Liste des Produits</h2>
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-hashtag me-2"></i>ID</th>
+                                <th><i class="fas fa-box me-2"></i>Nom</th>
+                                <th><i class="fas fa-align-left me-2"></i>Description</th>
+                                <th><i class="fas fa-money-bill-wave me-2"></i>Prix</th>
+                                <th><i class="fas fa-boxes me-2"></i>Quantité</th>
+                                <th><i class="fas fa-tags me-2"></i>Catégorie</th>
+                                <th><i class="fas fa-calendar-plus me-2"></i>Date d'ajout</th>
+                                <th><i class="fas fa-cogs me-2"></i>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="produit : ${listProduits}">
+                                <th th:text="${produit.id}">1</th>
+                                <td th:text="${produit.nom}">Nom Produit</td>
+                                <td th:text="${produit.description}">Description</td>
+                                <td th:text="${produit.prix}">0.00</td>
+                                <td th:text="${produit.quantite}">0</td>
+                                <td th:text="${produit.categorie}">Catégorie</td>
+                                <td th:text="${#dates.format(produit.dateAjout, 'dd/MM/yyyy')}">01/01/2025</td>
+                                <td>
+                                    <div class="btn-actions">
+                                        <a th:href="@{/produit/view/{id}(id=${produit.id})}" class="btn btn-info btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a th:href="@{/produit/edit/{id}(id=${produit.id})}" class="btn btn-warning btn-sm">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a th:href="@{/produit/delete/{id}(id=${produit.id})}" class="btn btn-danger btn-sm"
+                                           onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(listProduits)}">
+                                <td colspan="8">Aucun produit trouvé.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    
+        <footer class="footer">
+            <div class="container-fluid">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <div class="footer-brand">
+                            <i class="fas fa-rocket me-2"></i>
+                            FastND
+                        </div>
+                        <p>Plateforme de gestion produit moderne et intuitive pour optimiser vos stocks.</p>
+                    </div>
+    
+                    <div class="footer-section">
+                        <h5>Navigation</h5>
+                        <ul>
+                            <li><a href="#"><i class="fas fa-home me-2"></i>Accueil</a></li>
+                            <li><a th:href="@{/produit/list}"><i class="fas fa-boxes me-2"></i>Produits</a></li>
+                            <li><a href="#"><i class="fas fa-cog me-2"></i>Gestion</a></li>
+                            <li><a href="#"><i class="fas fa-chart-bar me-2"></i>Rapports</a></li>
+                        </ul>
+                    </div>
+    
+                    <div class="footer-section">
+                        <h5>Services</h5>
+                        <ul>
+                            <li><a th:href="@{/produit/form}"><i class="fas fa-plus me-2"></i>Ajouter Produit</a></li>
+                            <li><a href="#"><i class="fas fa-edit me-2"></i>Modifier Produit</a></li>
+                            <li><a href="#"><i class="fas fa-search me-2"></i>Rechercher</a></li>
+                            <li><a href="#"><i class="fas fa-download me-2"></i>Exporter</a></li>
+                        </ul>
+                    </div>
+    
+                    <div class="footer-section">
+                        <h5>Support</h5>
+                        <ul>
+                            <li><a href="#"><i class="fas fa-question-circle me-2"></i>FAQ</a></li>
+                            <li><a href="#"><i class="fas fa-envelope me-2"></i>Contact</a></li>
+                            <li><a href="#"><i class="fas fa-phone me-2"></i>Assistance</a></li>
+                            <li><a href="#"><i class="fas fa-book me-2"></i>Documentation</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>&copy; 2025 FastND. Tous droits réservés. Fait avec <i class="fas fa-heart text-danger"></i> pour une meilleure gestion produit.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+    </body>
+    </html>
